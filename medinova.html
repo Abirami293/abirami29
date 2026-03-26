@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediNova — Next-Gen Healthcare Supportive System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --blue: #1a73e8;
+  --teal: #00bfa5;
+  --red: #ff5252;
+  --purple: #7c3aed;
+  --orange: #ff7043;
+  --dark: #0d1b2a;
+  --dark2: #112240;
+  --card-bg: #162032;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: rgba(255,255,255,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  overflow-x: hidden;
+}
+h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+
+/* NOISE TEXTURE OVERLAY */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:0.4;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  background: rgba(13,27,42,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.navbar-brand {
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:1.5rem;
+  color:#fff !important;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.brand-icon {
+  width:36px;height:36px;
+  background: linear-gradient(135deg,var(--blue),var(--teal));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.nav-link {
+  color: var(--muted) !important;
+  font-weight:500;
+  font-size:0.9rem;
+  transition: color 0.2s;
+  padding: 0.4rem 0.8rem !important;
+}
+.nav-link:hover { color:#fff !important; }
+.btn-sos {
+  background: var(--red);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:0.45rem 1.1rem;
+  font-weight:700;
+  font-size:0.9rem;
+  letter-spacing:0.5px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: sosPulse 2s infinite;
+}
+.btn-sos:hover { transform:scale(1.05); box-shadow:0 0 20px rgba(255,82,82,0.5); color:#fff; }
+@keyframes sosPulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(255,82,82,0.4)}
+  50%{box-shadow:0 0 0 8px rgba(255,82,82,0)}
+}
+
+/* ── HERO ── */
+#home {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0d1b2a 0%, #112240 40%, #0a3d62 70%, #006266 100%);
+  display:flex;align-items:center;
+  position:relative;
+  overflow:hidden;
+  padding: 6rem 0 4rem;
+}
+.hero-grid {
+  position:absolute;inset:0;
+  background-image: linear-gradient(rgba(0,191,165,0.05) 1px,transparent 1px),
+                    linear-gradient(90deg,rgba(0,191,165,0.05) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.hero-orb {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:0.25;
+}
+.orb1{width:500px;height:500px;background:var(--blue);top:-100px;right:-100px;}
+.orb2{width:300px;height:300px;background:var(--teal);bottom:-50px;left:10%;}
+.hero-badge {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,191,165,0.15);
+  border:1px solid rgba(0,191,165,0.3);
+  color:var(--teal);
+  border-radius:50px;
+  padding:0.35rem 1rem;
+  font-size:0.82rem;
+  font-weight:600;
+  margin-bottom:1.5rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.hero-title {
+  font-size:clamp(2.4rem,5vw,4rem);
+  font-weight:800;
+  line-height:1.1;
+  margin-bottom:1.2rem;
+}
+.hero-title .gradient-text {
+  background: linear-gradient(90deg,var(--teal),var(--blue));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub {
+  font-size:1.1rem;
+  color:var(--muted);
+  max-width:520px;
+  margin-bottom:2.5rem;
+  line-height:1.7;
+}
+.btn-primary-custom {
+  background: linear-gradient(135deg,var(--blue),var(--teal));
+  color:#fff;border:none;border-radius:10px;
+  padding:0.75rem 1.8rem;font-weight:600;font-size:1rem;
+  transition:transform 0.2s,box-shadow 0.2s;
+  text-decoration:none;display:inline-block;
+}
+.btn-primary-custom:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(26,115,232,0.4);color:#fff;}
+.btn-outline-custom {
+  background:transparent;
+  border:2px solid rgba(255,255,255,0.25);
+  color:#fff;border-radius:10px;
+  padding:0.75rem 1.8rem;font-weight:600;font-size:1rem;
+  transition:all 0.2s;text-decoration:none;display:inline-block;
+}
+.btn-outline-custom:hover{border-color:var(--teal);color:var(--teal);}
+.pulse-container {
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.pulse-ring {
+  position:absolute;
+  width:220px;height:220px;
+  border-radius:50%;
+  border:2px solid rgba(0,191,165,0.3);
+  animation:ringPulse 2.5s ease-out infinite;
+}
+.pulse-ring:nth-child(2){animation-delay:0.8s;}
+.pulse-ring:nth-child(3){animation-delay:1.6s;}
+@keyframes ringPulse{0%{transform:scale(0.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.hero-icon-center {
+  width:160px;height:160px;
+  background:linear-gradient(135deg,var(--blue),var(--teal));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;
+  position:relative;z-index:1;
+  box-shadow:0 0 60px rgba(0,191,165,0.4);
+}
+.floating-badge {
+  position:absolute;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:0.6rem 1rem;
+  display:flex;align-items:center;gap:8px;
+  font-size:0.82rem;
+  font-weight:600;
+  white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+.fb1{top:10%;right:0;animation:float1 3s ease-in-out infinite;}
+.fb2{bottom:20%;left:0;animation:float2 3.5s ease-in-out infinite;}
+.fb3{top:55%;right:5%;animation:float1 4s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+/* ── STATS BAR ── */
+.stats-bar {
+  background: linear-gradient(135deg,var(--blue),var(--teal));
+  padding: 2.5rem 0;
+}
+.stat-item { text-align:center; }
+.stat-num {
+  font-family:'Syne',sans-serif;
+  font-size:2.2rem;font-weight:800;color:#fff;
+  line-height:1;
+}
+.stat-label { font-size:0.85rem; color:rgba(255,255,255,0.75); margin-top:4px; }
+
+/* ── SECTIONS ── */
+section { padding: 5rem 0; position:relative; }
+.section-tag {
+  display:inline-block;
+  font-size:0.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--teal);margin-bottom:0.7rem;
+}
+.section-title {
+  font-size:clamp(1.8rem,3vw,2.5rem);font-weight:800;
+  margin-bottom:1rem;
+}
+.section-sub { color:var(--muted);font-size:1rem;max-width:500px;line-height:1.7; }
+
+/* ── SERVICE CARDS ── */
+.service-card {
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2rem;
+  height:100%;
+  transition:transform 0.3s,box-shadow 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.service-card::before {
+  content:'';position:absolute;inset:0;
+  opacity:0;transition:opacity 0.3s;border-radius:20px;
+}
+.service-card:hover{transform:translateY(-6px);}
+.sc-blue::before{background:linear-gradient(135deg,rgba(26,115,232,0.1),transparent);}
+.sc-red::before{background:linear-gradient(135deg,rgba(255,82,82,0.1),transparent);}
+.sc-teal::before{background:linear-gradient(135deg,rgba(0,191,165,0.1),transparent);}
+.sc-purple::before{background:linear-gradient(135deg,rgba(124,58,237,0.1),transparent);}
+.service-card:hover::before{opacity:1;}
+.service-card:hover{box-shadow:0 16px 40px rgba(0,0,0,0.4);}
+.sc-icon {
+  width:56px;height:56px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:1.2rem;
+}
+.icon-blue{background:rgba(26,115,232,0.2);color:var(--blue);}
+.icon-red{background:rgba(255,82,82,0.2);color:var(--red);}
+.icon-teal{background:rgba(0,191,165,0.2);color:var(--teal);}
+.icon-purple{background:rgba(124,58,237,0.2);color:var(--purple);}
+.sc-title{font-size:1.15rem;font-weight:700;margin-bottom:0.5rem;}
+.sc-desc{color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:1.2rem;}
+.btn-sc {
+  font-size:0.85rem;font-weight:600;
+  padding:0.4rem 1rem;border-radius:8px;
+  border:1px solid;cursor:pointer;background:transparent;
+  transition:all 0.2s;text-decoration:none;display:inline-block;
+}
+.btn-sc-blue{color:var(--blue);border-color:var(--blue);}
+.btn-sc-blue:hover{background:var(--blue);color:#fff;}
+.btn-sc-red{color:var(--red);border-color:var(--red);}
+.btn-sc-red:hover{background:var(--red);color:#fff;}
+.btn-sc-teal{color:var(--teal);border-color:var(--teal);}
+.btn-sc-teal:hover{background:var(--teal);color:#fff;}
+.btn-sc-purple{color:var(--purple);border-color:var(--purple);}
+.btn-sc-purple:hover{background:var(--purple);color:#fff;}
+
+/* ── APPOINTMENT ── */
+#appointments { background: var(--dark2); }
+.form-card {
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2.5rem;
+}
+.form-label{font-weight:600;font-size:0.88rem;color:var(--muted);margin-bottom:6px;}
+.form-control, .form-select {
+  background: rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  color:#fff;border-radius:10px;padding:0.65rem 1rem;font-size:0.95rem;
+}
+.form-control:focus,.form-select:focus{
+  background:rgba(255,255,255,0.08);
+  border-color:var(--blue);color:#fff;
+  box-shadow:0 0 0 3px rgba(26,115,232,0.2);
+}
+.form-select option{background:var(--dark2);color:#fff;}
+.form-control::placeholder{color:var(--muted);}
+.doctor-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem; }
+.doctor-card {
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:12px;padding:1rem;text-align:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.doctor-card.selected{border-color:var(--blue);background:rgba(26,115,232,0.12);}
+.doctor-card:hover{border-color:rgba(255,255,255,0.2);}
+.doc-avatar{font-size:2rem;margin-bottom:6px;}
+.doc-name{font-size:0.8rem;font-weight:700;margin-bottom:3px;}
+.doc-spec{font-size:0.72rem;color:var(--muted);}
+.badge-avail{background:rgba(0,191,165,0.2);color:var(--teal);border-radius:50px;padding:2px 8px;font-size:0.7rem;font-weight:600;}
+.badge-busy{background:rgba(255,82,82,0.2);color:var(--red);border-radius:50px;padding:2px 8px;font-size:0.7rem;font-weight:600;}
+.confirm-card {
+  background:linear-gradient(135deg,rgba(0,191,165,0.1),rgba(26,115,232,0.1));
+  border:1px solid rgba(0,191,165,0.3);
+  border-radius:16px;padding:1.5rem;display:none;margin-top:1.5rem;
+}
+.confirm-card .appt-id{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--teal);}
+
+/* ── EMERGENCY ── */
+#emergency { background:linear-gradient(135deg,rgba(255,82,82,0.05),var(--dark)); }
+.sos-center { text-align:center; }
+.sos-btn-wrap{position:relative;display:inline-block;margin:2rem 0;}
+.sos-pulse{
+  position:absolute;inset:-20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,82,82,0.3),transparent 70%);
+  animation:sosBreathe 1.5s ease-in-out infinite;
+}
+@keyframes sosBreathe{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.15);opacity:0.3}}
+.sos-main-btn{
+  width:160px;height:160px;border-radius:50%;
+  background:linear-gradient(135deg,#ff5252,#d32f2f);
+  border:4px solid rgba(255,255,255,0.2);
+  color:#fff;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;
+  cursor:pointer;letter-spacing:1px;
+  box-shadow:0 0 40px rgba(255,82,82,0.5);
+  transition:transform 0.2s;position:relative;z-index:1;
+}
+.sos-main-btn:hover{transform:scale(1.05);}
+.dial-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:2rem;}
+.dial-card{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:16px;padding:1.2rem;text-align:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.dial-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.2);}
+.dial-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin:8px 0 4px;}
+.dial-label{font-size:0.8rem;color:var(--muted);}
+.ticker-bar{
+  background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.2);
+  border-radius:10px;padding:0.7rem 1.2rem;
+  display:flex;align-items:center;gap:10px;
+  font-size:0.88rem;color:var(--red);margin-top:1.5rem;
+}
+.ticker-dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* ── HEALTH RECORDS ── */
+#records { background: var(--dark2); }
+.profile-card{
+  background:linear-gradient(135deg,var(--blue),var(--teal));
+  border-radius:20px;padding:1.8rem;color:#fff;margin-bottom:1.5rem;
+}
+.vitals-table{background:var(--card-bg);border-radius:16px;overflow:hidden;border:1px solid var(--border);}
+.vitals-table table{width:100%;border-collapse:collapse;}
+.vitals-table th{background:rgba(255,255,255,0.05);padding:0.8rem 1rem;font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.vitals-table td{padding:0.85rem 1rem;border-top:1px solid var(--border);font-size:0.9rem;}
+.badge-normal{background:rgba(0,191,165,0.2);color:var(--teal);border-radius:50px;padding:3px 10px;font-size:0.75rem;font-weight:600;}
+.badge-high{background:rgba(255,82,82,0.2);color:var(--red);border-radius:50px;padding:3px 10px;font-size:0.75rem;font-weight:600;}
+.badge-low{background:rgba(255,112,67,0.2);color:var(--orange);border-radius:50px;padding:3px 10px;font-size:0.75rem;font-weight:600;}
+.chart-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;}
+
+/* ── SYMPTOM CHECKER ── */
+#symptoms { background: var(--dark); }
+.symptom-tags{display:flex;flex-wrap:wrap;gap:10px;margin:1.2rem 0;}
+.sym-tag{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  border-radius:50px;padding:0.4rem 1rem;font-size:0.85rem;
+  cursor:pointer;transition:all 0.2s;user-select:none;
+}
+.sym-tag.active{background:rgba(124,58,237,0.2);border-color:var(--purple);color:var(--purple);}
+.sym-tag:hover{border-color:rgba(255,255,255,0.3);}
+.result-card{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:20px;padding:2rem;display:none;margin-top:1.5rem;
+}
+.sev-low{color:#4caf50;} .sev-med{color:var(--orange);} .sev-high{color:var(--red);}
+.sev-bar{height:8px;border-radius:50px;margin:8px 0;background:rgba(255,255,255,0.1);}
+.sev-fill{height:100%;border-radius:50px;transition:width 1s ease;}
+
+/* ── DASHBOARD ── */
+#dashboard { background: var(--dark2); }
+.dash-tabs{display:flex;gap:8px;margin-bottom:2rem;background:var(--card-bg);padding:6px;border-radius:12px;width:fit-content;}
+.dash-tab{
+  padding:0.5rem 1.4rem;border-radius:8px;font-weight:600;font-size:0.9rem;
+  cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.2s;
+}
+.dash-tab.active{background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;}
+.dash-panel{display:none;} .dash-panel.active{display:block;}
+.mini-card{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:14px;padding:1.2rem;
+}
+.admin-stat{
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:14px;padding:1.5rem;text-align:center;
+}
+.admin-stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;}
+.admin-stat-label{color:var(--muted);font-size:0.85rem;margin-top:4px;}
+.queue-item{
+  background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:10px;padding:0.8rem 1rem;display:flex;
+  align-items:center;justify-content:space-between;margin-bottom:8px;font-size:0.9rem;
+}
+.tip-card{
+  background:linear-gradient(135deg,rgba(0,191,165,0.1),rgba(26,115,232,0.1));
+  border:1px solid rgba(0,191,165,0.2);
+  border-radius:12px;padding:1rem;margin-bottom:8px;font-size:0.9rem;
+}
+
+/* ── CONTACT / FOOTER ── */
+#contact { background: var(--dark); }
+footer{background:var(--dark2);border-top:1px solid var(--border);padding:3rem 0 1.5rem;}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:#fff;}
+.footer-link{color:var(--muted);font-size:0.9rem;text-decoration:none;display:block;margin-bottom:6px;transition:color 0.2s;}
+.footer-link:hover{color:var(--teal);}
+.social-icon{
+  width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:0.9rem;text-decoration:none;transition:all 0.2s;margin-right:8px;
+}
+.social-icon:hover{background:var(--teal);border-color:var(--teal);color:#fff;}
+.divider{border-color:var(--border);}
+
+/* ── MODAL ── */
+.modal-content{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;color:#fff;}
+.modal-header{border-bottom:1px solid var(--border);}
+.modal-footer{border-top:1px solid var(--border);}
+.btn-close{filter:invert(1);}
+.hospital-card{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;margin-bottom:10px;
+}
+
+/* ── SCROLL ANIMATION ── */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .hero-title{font-size:2rem;}
+  .dial-cards{grid-template-columns:1fr;}
+  .pulse-container{margin-top:3rem;}
+  .floating-badge{display:none;}
+  .dash-tabs{width:100%;flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#home">
+      <div class="brand-icon">🏥</div>
+      MediNova
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="#appointments">Appointments</a></li>
+        <li class="nav-item"><a class="nav-link" href="#emergency">Emergency</a></li>
+        <li class="nav-item"><a class="nav-link" href="#records">Records</a></li>
+        <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+      <button class="btn-sos" data-bs-toggle="modal" data-bs-target="#sosModal">
+        🚨 SOS Emergency
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="home">
+  <div class="hero-grid"></div>
+  <div class="orb1 hero-orb"></div>
+  <div class="orb2 hero-orb"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <div class="hero-badge"><i class="fas fa-heartbeat"></i> Next-Gen Healthcare 2026</div>
+        <h1 class="hero-title">
+          Your Health,<br>
+          <span class="gradient-text">Reimagined</span><br>
+          for the Future
+        </h1>
+        <p class="hero-sub">
+          A unified digital platform connecting patients, doctors, emergency services, 
+          and hospital admins — delivering care at the speed of now.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#appointments" class="btn-primary-custom">
+            <i class="fas fa-calendar-check me-2"></i>Book Appointment
+          </a>
+          <a href="#symptoms" class="btn-outline-custom">
+            <i class="fas fa-stethoscope me-2"></i>Check Symptoms
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 d-flex justify-content-center fade-up">
+        <div class="pulse-container" style="width:300px;height:300px;">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring"></div>
+          <div class="hero-icon-center">🩺</div>
+          <div class="floating-badge fb1" style="color:var(--teal);">
+            <i class="fas fa-check-circle" style="color:var(--teal);"></i> 500+ Doctors Online
+          </div>
+          <div class="floating-badge fb2" style="color:var(--blue);">
+            <i class="fas fa-shield-alt" style="color:var(--blue);"></i> 24/7 Emergency
+          </div>
+          <div class="floating-badge fb3" style="color:var(--purple);">
+            <i class="fas fa-robot" style="color:var(--purple);"></i> AI Symptom Check
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS BAR ══ -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num" data-target="10000">0</div>
+        <div class="stat-label">Patients Served</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num" data-target="500">0</div>
+        <div class="stat-label">Doctors Available</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num" data-target="24">0</div>
+        <div class="stat-label">Hours Emergency Support</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num" data-target="98">0</div>
+        <div class="stat-label">% Satisfaction Rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SERVICES ══ -->
+<section id="services">
+  <div class="container">
+    <div class="row mb-5 fade-up">
+      <div class="col-lg-6">
+        <div class="section-tag">Our Services</div>
+        <h2 class="section-title">Everything You Need,<br>In One Platform</h2>
+        <p class="section-sub">Comprehensive healthcare tools designed for patients, providers, and emergency responders.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 fade-up">
+        <div class="service-card sc-blue">
+          <div class="sc-icon icon-blue"><i class="fas fa-calendar-alt"></i></div>
+          <div class="sc-title">Appointment Booking</div>
+          <p class="sc-desc">Schedule with top specialists. Real-time availability, instant confirmation, and smart reminders.</p>
+          <a href="#appointments" class="btn-sc btn-sc-blue">Get Started →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 fade-up">
+        <div class="service-card sc-red">
+          <div class="sc-icon icon-red"><i class="fas fa-ambulance"></i></div>
+          <div class="sc-title">Emergency SOS</div>
+          <p class="sc-desc">One-tap emergency dispatch. GPS-enabled response with nearest hospital routing.</p>
+          <a href="#emergency" class="btn-sc btn-sc-red">Get Started →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 fade-up">
+        <div class="service-card sc-teal">
+          <div class="sc-icon icon-teal"><i class="fas fa-file-medical"></i></div>
+          <div class="sc-title">Health Records</div>
+          <p class="sc-desc">Track vitals, manage medical history, and monitor health trends with interactive charts.</p>
+          <a href="#records" class="btn-sc btn-sc-teal">Get Started →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 fade-up">
+        <div class="service-card sc-purple">
+          <div class="sc-icon icon-purple"><i class="fas fa-robot"></i></div>
+          <div class="sc-title">AI Symptom Checker</div>
+          <p class="sc-desc">Describe symptoms and get instant AI-powered triage with severity assessment.</p>
+          <a href="#symptoms" class="btn-sc btn-sc-purple">Get Started →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ APPOINTMENT ══ -->
+<section id="appointments">
+  <div class="container">
+    <div class="row mb-5 fade-up">
+      <div class="col-lg-6">
+        <div class="section-tag">Book Now</div>
+        <h2 class="section-title">Schedule an Appointment</h2>
+        <p class="section-sub">Choose your specialist and pick a time that works for you.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-8 fade-up">
+        <div class="form-card">
+          <h5 class="mb-3" style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;">Select Doctor</h5>
+          <div class="doctor-grid" id="doctorGrid">
+            <div class="doctor-card" onclick="selectDoctor(this,'Cardiology')">
+              <div class="doc-avatar">👨‍⚕️</div>
+              <div class="doc-name">Dr. Arjun Rao</div>
+              <div class="doc-spec">Cardiology</div>
+              <span class="badge-avail mt-2 d-inline-block">Available</span>
+            </div>
+            <div class="doctor-card" onclick="selectDoctor(this,'Neurology')">
+              <div class="doc-avatar">👩‍⚕️</div>
+              <div class="doc-name">Dr. Priya Nair</div>
+              <div class="doc-spec">Neurology</div>
+              <span class="badge-avail mt-2 d-inline-block">Available</span>
+            </div>
+            <div class="doctor-card" onclick="selectDoctor(this,'Orthopedics')">
+              <div class="doc-avatar">👨‍⚕️</div>
+              <div class="doc-name">Dr. Suresh Babu</div>
+              <div class="doc-spec">Orthopedics</div>
+              <span class="badge-busy mt-2 d-inline-block">Busy</span>
+            </div>
+            <div class="doctor-card" onclick="selectDoctor(this,'Pediatrics')">
+              <div class="doc-avatar">👩‍⚕️</div>
+              <div class="doc-name">Dr. Kavya Iyer</div>
+              <div class="doc-spec">Pediatrics</div>
+              <span class="badge-avail mt-2 d-inline-block">Available</span>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Patient Name *</label>
+              <input type="text" class="form-control" id="pName" placeholder="Your full name">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Age *</label>
+              <input type="number" class="form-control" id="pAge" placeholder="Age">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Gender</label>
+              <select class="form-select" id="pGender">
+                <option value="">Select</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Preferred Date & Time *</label>
+              <input type="datetime-local" class="form-control" id="pDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Number *</label>
+              <input type="tel" class="form-control" id="pPhone" placeholder="+91 XXXXX XXXXX">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Additional Notes</label>
+              <textarea class="form-control" id="pNotes" rows="3" placeholder="Describe your concerns…"></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-primary-custom w-100" onclick="bookAppointment()" style="border:none;cursor:pointer;">
+                <i class="fas fa-calendar-check me-2"></i>Confirm Appointment
+              </button>
+            </div>
+          </div>
+          <div class="confirm-card" id="confirmCard">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span style="font-size:2rem;">✅</span>
+              <div>
+                <div style="color:var(--muted);font-size:0.8rem;">APPOINTMENT CONFIRMED</div>
+                <div class="appt-id" id="apptId">MN-000000</div>
+              </div>
+            </div>
+            <p class="mb-0" id="confirmText" style="color:var(--muted);font-size:0.9rem;"></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 fade-up">
+        <div class="form-card h-100">
+          <h5 class="mb-4" style="font-family:'Syne',sans-serif;font-weight:700;">Why Choose MediNova?</h5>
+          <div class="d-flex gap-3 mb-3">
+            <div class="sc-icon icon-blue flex-shrink-0" style="width:42px;height:42px;font-size:1rem;"><i class="fas fa-bolt"></i></div>
+            <div><div style="font-weight:700;font-size:0.9rem;">Instant Confirmation</div><div style="font-size:0.82rem;color:var(--muted);">Get your slot secured in seconds</div></div>
+          </div>
+          <div class="d-flex gap-3 mb-3">
+            <div class="sc-icon icon-teal flex-shrink-0" style="width:42px;height:42px;font-size:1rem;"><i class="fas fa-bell"></i></div>
+            <div><div style="font-weight:700;font-size:0.9rem;">Smart Reminders</div><div style="font-size:0.82rem;color:var(--muted);">Never miss an appointment</div></div>
+          </div>
+          <div class="d-flex gap-3 mb-3">
+            <div class="sc-icon icon-purple flex-shrink-0" style="width:42px;height:42px;font-size:1rem;"><i class="fas fa-shield-alt"></i></div>
+            <div><div style="font-weight:700;font-size:0.9rem;">Verified Doctors</div><div style="font-size:0.82rem;color:var(--muted);">All specialists fully certified</div></div>
+          </div>
+          <div class="d-flex gap-3">
+            <div class="sc-icon icon-red flex-shrink-0" style="width:42px;height:42px;font-size:1rem;"><i class="fas fa-video"></i></div>
+            <div><div style="font-weight:700;font-size:0.9rem;">Tele-Consultation</div><div style="font-size:0.82rem;color:var(--muted);">Video visits from home</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EMERGENCY ══ -->
+<section id="emergency">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 fade-up">
+        <div class="section-tag">Emergency Services</div>
+        <h2 class="section-title">Instant Emergency Response</h2>
+        <p class="section-sub">One tap connects you to the nearest emergency unit. Our response team is always on standby.</p>
+        <div class="ticker-bar">
+          <div class="ticker-dot"></div>
+          Emergency team on standby — Response time: ~4 mins
+        </div>
+      </div>
+      <div class="col-lg-7 fade-up">
+        <div class="sos-center">
+          <div class="sos-btn-wrap">
+            <div class="sos-pulse"></div>
+            <button class="sos-main-btn" data-bs-toggle="modal" data-bs-target="#sosModal">
+              🚨<br>TAP FOR<br>SOS
+            </button>
+          </div>
+          <div class="dial-cards">
+            <div class="dial-card" onclick="callDial('Ambulance','108')">
+              <div style="font-size:1.8rem;">🚑</div>
+              <div class="dial-num" style="color:var(--red);">108</div>
+              <div class="dial-label">Ambulance</div>
+            </div>
+            <div class="dial-card" onclick="callDial('Police','100')">
+              <div style="font-size:1.8rem;">👮</div>
+              <div class="dial-num" style="color:var(--blue);">100</div>
+              <div class="dial-label">Police</div>
+            </div>
+            <div class="dial-card" onclick="callDial('Fire Brigade','101')">
+              <div style="font-size:1.8rem;">🔥</div>
+              <div class="dial-num" style="color:var(--orange);">101</div>
+              <div class="dial-label">Fire Brigade</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HEALTH RECORDS ══ -->
+<section id="records">
+  <div class="container">
+    <div class="row mb-4 fade-up">
+      <div class="col">
+        <div class="section-tag">Health Records</div>
+        <h2 class="section-title">Patient Health Dashboard</h2>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4 fade-up">
+        <div class="profile-card mb-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="font-size:3rem;">👤</div>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;">Rahul Kumar</div>
+              <div style="opacity:0.8;font-size:0.85rem;">Patient ID: MN-PT-4821</div>
+            </div>
+          </div>
+          <div class="row g-2 text-center" style="font-size:0.85rem;">
+            <div class="col-4"><div style="opacity:0.7;">Age</div><div style="font-weight:700;">28</div></div>
+            <div class="col-4"><div style="opacity:0.7;">Blood</div><div style="font-weight:700;">O+</div></div>
+            <div class="col-4"><div style="opacity:0.7;">Weight</div><div style="font-weight:700;">72kg</div></div>
+          </div>
+          <div style="margin-top:1rem;font-size:0.82rem;opacity:0.7;">Allergies: Penicillin, Pollen</div>
+        </div>
+        <div class="form-card">
+          <h6 style="font-weight:700;margin-bottom:1rem;">Update Vitals</h6>
+          <div class="mb-2">
+            <label class="form-label" style="font-size:0.8rem;">Blood Pressure (mmHg)</label>
+            <input type="text" class="form-control form-control-sm" placeholder="e.g. 120/80" id="vBP">
+          </div>
+          <div class="mb-2">
+            <label class="form-label" style="font-size:0.8rem;">Heart Rate (bpm)</label>
+            <input type="number" class="form-control form-control-sm" placeholder="e.g. 72" id="vHR">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" style="font-size:0.8rem;">Sugar Level (mg/dL)</label>
+            <input type="number" class="form-control form-control-sm" placeholder="e.g. 95" id="vSugar">
+          </div>
+          <button class="btn-sc btn-sc-teal w-100" onclick="updateVitals()" style="cursor:pointer;padding:0.5rem;">Save Vitals</button>
+        </div>
+      </div>
+      <div class="col-lg-8 fade-up">
+        <div class="vitals-table mb-3">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Value</th>
+                <th>Normal Range</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="vitalsBody">
+              <tr><td><i class="fas fa-heart me-2" style="color:var(--red);"></i>Blood Pressure</td><td>125/82 mmHg</td><td>90-120/60-80</td><td><span class="badge-high">High</span></td><td>Today 9:00 AM</td></tr>
+              <tr><td><i class="fas fa-heartbeat me-2" style="color:var(--red);"></i>Heart Rate</td><td>74 bpm</td><td>60-100 bpm</td><td><span class="badge-normal">Normal</span></td><td>Today 9:00 AM</td></tr>
+              <tr><td><i class="fas fa-tint me-2" style="color:var(--orange);"></i>Sugar Level</td><td>95 mg/dL</td><td>70-100 mg/dL</td><td><span class="badge-normal">Normal</span></td><td>Today 8:30 AM</td></tr>
+              <tr><td><i class="fas fa-weight me-2" style="color:var(--blue);"></i>Weight</td><td>72 kg</td><td>60-80 kg</td><td><span class="badge-normal">Normal</span></td><td>Yesterday</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">7-Day Health Trend</div>
+          <canvas id="healthChart" height="130"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SYMPTOM CHECKER ══ -->
+<section id="symptoms">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-7 mx-auto fade-up">
+        <div class="section-tag text-center d-block">AI-Powered</div>
+        <h2 class="section-title text-center">Symptom Checker</h2>
+        <p class="section-sub text-center mx-auto mb-4">Select your symptoms or describe them below. Our system will assess your condition.</p>
+        <div class="form-card">
+          <textarea class="form-control mb-3" id="symText" rows="3" placeholder="Describe your symptoms… e.g. 'I have a headache and mild fever since 2 days'"></textarea>
+          <div style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;font-weight:600;">Or select common symptoms:</div>
+          <div class="symptom-tags" id="symTags">
+            <span class="sym-tag" onclick="toggleSym(this)">🌡️ Fever</span>
+            <span class="sym-tag" onclick="toggleSym(this)">🤕 Headache</span>
+            <span class="sym-tag" onclick="toggleSym(this)">😷 Cough</span>
+            <span class="sym-tag" onclick="toggleSym(this)">😴 Fatigue</span>
+            <span class="sym-tag" onclick="toggleSym(this)">💔 Chest Pain</span>
+            <span class="sym-tag" onclick="toggleSym(this)">🤢 Nausea</span>
+            <span class="sym-tag" onclick="toggleSym(this)">😮‍💨 Shortness of Breath</span>
+            <span class="sym-tag" onclick="toggleSym(this)">🦵 Body Aches</span>
+            <span class="sym-tag" onclick="toggleSym(this)">👁️ Eye Irritation</span>
+            <span class="sym-tag" onclick="toggleSym(this)">🤧 Runny Nose</span>
+          </div>
+          <button class="btn-primary-custom w-100" onclick="checkSymptoms()" style="border:none;cursor:pointer;background:linear-gradient(135deg,var(--purple),var(--blue));">
+            <i class="fas fa-robot me-2"></i>Analyze Symptoms
+          </button>
+          <div class="result-card" id="symResult">
+            <div id="symResultContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DASHBOARD ══ -->
+<section id="dashboard">
+  <div class="container">
+    <div class="row mb-4 fade-up">
+      <div class="col">
+        <div class="section-tag">Role-Based Portal</div>
+        <h2 class="section-title">Your Dashboard</h2>
+      </div>
+    </div>
+    <div class="dash-tabs fade-up">
+      <button class="dash-tab active" onclick="switchTab('patient',this)">👤 Patient</button>
+      <button class="dash-tab" onclick="switchTab('doctor',this)">🩺 Doctor</button>
+      <button class="dash-tab" onclick="switchTab('admin',this)">🏥 Admin</button>
+    </div>
+    <!-- Patient -->
+    <div class="dash-panel active" id="panel-patient">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">📅 Upcoming Appointments</div>
+            <div class="queue-item"><span><strong>Dr. Arjun Rao</strong><br><small style="color:var(--muted);">Cardiology · Tomorrow 10:00 AM</small></span><span class="badge-avail">Confirmed</span></div>
+            <div class="queue-item"><span><strong>Dr. Kavya Iyer</strong><br><small style="color:var(--muted);">Pediatrics · Fri 2:30 PM</small></span><span class="badge-avail">Confirmed</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">📊 Recent Vitals</div>
+            <div class="d-flex justify-content-between mb-2" style="font-size:0.88rem;"><span style="color:var(--muted);">Heart Rate</span><span style="color:var(--teal);font-weight:700;">74 bpm ✓</span></div>
+            <div class="d-flex justify-content-between mb-2" style="font-size:0.88rem;"><span style="color:var(--muted);">Blood Pressure</span><span style="color:var(--orange);font-weight:700;">125/82 ⚠</span></div>
+            <div class="d-flex justify-content-between" style="font-size:0.88rem;"><span style="color:var(--muted);">Sugar Level</span><span style="color:var(--teal);font-weight:700;">95 mg/dL ✓</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">💡 Health Tips</div>
+            <div class="tip-card">💧 Drink 8–10 glasses of water daily to stay hydrated and flush toxins.</div>
+            <div class="tip-card">🏃 30 minutes of brisk walking daily reduces heart disease risk by 35%.</div>
+            <div class="tip-card">😴 7–9 hours of sleep boosts immunity and cognitive function.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Doctor -->
+    <div class="dash-panel" id="panel-doctor">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">🗓️ Today's Patient Queue</div>
+            <div class="queue-item"><span>Rahul Kumar · 10:00 AM</span><span class="badge-avail">In Progress</span></div>
+            <div class="queue-item"><span>Sneha Patel · 11:00 AM</span><span style="color:var(--muted);font-size:0.8rem;">Waiting</span></div>
+            <div class="queue-item"><span>Arun Sharma · 12:00 PM</span><span style="color:var(--muted);font-size:0.8rem;">Scheduled</span></div>
+            <div class="queue-item"><span>Meena Iyer · 2:00 PM</span><span style="color:var(--muted);font-size:0.8rem;">Scheduled</span></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">📋 Appointment Requests</div>
+            <div class="queue-item d-block" style="text-align:left;">
+              <div style="font-size:0.88rem;"><strong>Pooja Nair</strong> · Neurology</div>
+              <div style="font-size:0.78rem;color:var(--muted);">28 Mar · 3:00 PM</div>
+              <div class="d-flex gap-2 mt-2">
+                <button class="btn-sc btn-sc-teal" style="padding:2px 10px;font-size:0.75rem;cursor:pointer;" onclick="this.parentElement.parentElement.style.opacity='0.4'">Accept</button>
+                <button class="btn-sc btn-sc-red" style="padding:2px 10px;font-size:0.75rem;cursor:pointer;" onclick="this.parentElement.parentElement.style.opacity='0.4'">Decline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mini-card h-100">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">📝 Quick Notes</div>
+            <textarea class="form-control" rows="6" placeholder="Patient notes, prescriptions…" style="font-size:0.85rem;"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Admin -->
+    <div class="dash-panel" id="panel-admin">
+      <div class="row g-4">
+        <div class="col-6 col-md-3">
+          <div class="admin-stat">
+            <div class="admin-stat-num" style="color:var(--blue);">1,248</div>
+            <div class="admin-stat-label">Total Patients</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="admin-stat">
+            <div class="admin-stat-num" style="color:var(--teal);">42</div>
+            <div class="admin-stat-label">Beds Available</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="admin-stat">
+            <div class="admin-stat-num" style="color:var(--purple);">87</div>
+            <div class="admin-stat-label">Staff On Duty</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="admin-stat">
+            <div class="admin-stat-num" style="color:var(--orange);">13</div>
+            <div class="admin-stat-label">Pending Approvals</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="mini-card">
+            <div style="font-weight:700;margin-bottom:1rem;font-family:'Syne',sans-serif;">Recent System Alerts</div>
+            <div class="queue-item"><span>🔴 ICU Bed Capacity at 90% — Ward B</span><span style="color:var(--muted);font-size:0.78rem;">5 min ago</span></div>
+            <div class="queue-item"><span>🟡 2 Staff members reported absent — Cardiology</span><span style="color:var(--muted);font-size:0.78rem;">1 hr ago</span></div>
+            <div class="queue-item"><span>🟢 New equipment batch received — Lab</span><span style="color:var(--muted);font-size:0.78rem;">3 hrs ago</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5 fade-up">
+        <div class="section-tag">Get in Touch</div>
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-sub mb-4">Have questions? Our support team is available 24/7.</p>
+        <div class="d-flex gap-3 mb-3">
+          <div class="sc-icon icon-blue flex-shrink-0"><i class="fas fa-phone"></i></div>
+          <div><div style="font-weight:700;">+91 98765 43210</div><div style="color:var(--muted);font-size:0.85rem;">24/7 Helpline</div></div>
+        </div>
+        <div class="d-flex gap-3 mb-3">
+          <div class="sc-icon icon-teal flex-shrink-0"><i class="fas fa-envelope"></i></div>
+          <div><div style="font-weight:700;">support@medinova.in</div><div style="color:var(--muted);font-size:0.85rem;">Email Support</div></div>
+        </div>
+        <div class="d-flex gap-3">
+          <div class="sc-icon icon-purple flex-shrink-0"><i class="fas fa-map-marker-alt"></i></div>
+          <div><div style="font-weight:700;">Thanjavur, Tamil Nadu</div><div style="color:var(--muted);font-size:0.85rem;">Main Office</div></div>
+        </div>
+      </div>
+      <div class="col-lg-7 fade-up">
+        <div class="form-card">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" placeholder="Your name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" placeholder="you@example.com">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Subject</label>
+              <input type="text" class="form-control" placeholder="How can we help?">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="4" placeholder="Your message…"></textarea>
+            </div>
+            <div class="col-12">
+              <button class="btn-primary-custom" style="border:none;cursor:pointer;width:100%;" onclick="alert('Message sent! We will get back to you within 24 hours.')">
+                <i class="fas fa-paper-plane me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4">
+        <div class="footer-logo mb-2">🏥 MediNova</div>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;max-width:260px;">Empowering Healthcare, One Click at a Time. Next-gen platform for patients, providers, and emergency services.</p>
+        <div class="mt-3">
+          <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div style="font-weight:700;margin-bottom:1rem;font-size:0.9rem;">Services</div>
+        <a class="footer-link" href="#appointments">Appointments</a>
+        <a class="footer-link" href="#emergency">Emergency</a>
+        <a class="footer-link" href="#records">Health Records</a>
+        <a class="footer-link" href="#symptoms">Symptom Checker</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div style="font-weight:700;margin-bottom:1rem;font-size:0.9rem;">Platform</div>
+        <a class="footer-link" href="#dashboard">Dashboard</a>
+        <a class="footer-link" href="#">Doctor Portal</a>
+        <a class="footer-link" href="#">Admin Panel</a>
+        <a class="footer-link" href="#">Mobile App</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div style="font-weight:700;margin-bottom:1rem;font-size:0.9rem;">Company</div>
+        <a class="footer-link" href="#">About Us</a>
+        <a class="footer-link" href="#">Careers</a>
+        <a class="footer-link" href="#">Blog</a>
+        <a class="footer-link" href="#contact">Contact</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div style="font-weight:700;margin-bottom:1rem;font-size:0.9rem;">Legal</div>
+        <a class="footer-link" href="#">Privacy Policy</a>
+        <a class="footer-link" href="#">Terms of Use</a>
+        <a class="footer-link" href="#">HIPAA</a>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3" style="font-size:0.82rem;color:var(--muted);">
+      <span>© 2026 MediNova. All rights reserved.</span>
+      <span>Built for VISTAQuest 2K26 · PixelCraft Challenge</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ SOS MODAL ══ -->
+<div class="modal fade" id="sosModal" tabindex="-1" aria-label="SOS Emergency">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="border-color:rgba(255,82,82,0.3);">
+        <h5 class="modal-title" style="color:var(--red);font-family:'Syne',sans-serif;font-weight:800;">
+          🚨 Emergency Response Activated
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="ticker-bar mb-4">
+          <div class="ticker-dot"></div>
+          Locating nearest emergency units… Estimated Response: <strong>4–6 minutes</strong>
+        </div>
+        <h6 style="font-weight:700;margin-bottom:1rem;">Nearest Hospitals</h6>
+        <div class="hospital-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div style="font-weight:700;">PMIST Medical Centre</div>
+              <div style="color:var(--muted);font-size:0.85rem;">Vallam, Thanjavur · 1.2 km away</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:var(--teal);font-weight:700;">~4 min</div>
+              <div style="font-size:0.78rem;color:var(--muted);">ICU Available</div>
+            </div>
+          </div>
+        </div>
+        <div class="hospital-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div style="font-weight:700;">Raja Mirasudhar Hospital</div>
+              <div style="color:var(--muted);font-size:0.85rem;">Thanjavur · 3.5 km away</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:var(--orange);font-weight:700;">~9 min</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Emergency Open</div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 mt-2">
+          <div class="col-4 text-center">
+            <button class="dial-card w-100" onclick="alert('Calling Ambulance: 108')">
+              <div style="font-size:1.5rem;">🚑</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--red);">108</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Ambulance</div>
+            </button>
+          </div>
+          <div class="col-4 text-center">
+            <button class="dial-card w-100" onclick="alert('Calling Police: 100')">
+              <div style="font-size:1.5rem;">👮</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--blue);">100</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Police</div>
+            </button>
+          </div>
+          <div class="col-4 text-center">
+            <button class="dial-card w-100" onclick="alert('Calling Fire Brigade: 101')">
+              <div style="font-size:1.5rem;">🔥</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--orange);">101</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Fire Brigade</div>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sc btn-sc-red" data-bs-dismiss="modal" style="cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── SCROLL ANIMATIONS
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ── COUNTER ANIMATION
+function animateCounters() {
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 60;
+    const interval = setInterval(() => {
+      current = Math.min(current + step, target);
+      const suffix = target === 24 ? '/7' : target === 98 ? '%' : target === 10000 ? '+' : '+';
+      el.textContent = Math.floor(current) + (current >= target ? suffix : '');
+      if(current >= target) clearInterval(interval);
+    }, 25);
+  });
+}
+const statsObs = new IntersectionObserver(entries => {
+  if(entries[0].isIntersecting) { animateCounters(); statsObs.disconnect(); }
+}, {threshold:0.5});
+statsObs.observe(document.querySelector('.stats-bar'));
+
+// ── DOCTOR SELECTION
+let selectedDoctor = '';
+function selectDoctor(card, spec) {
+  document.querySelectorAll('.doctor-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedDoctor = spec;
+}
+
+// ── APPOINTMENT BOOKING
+function bookAppointment() {
+  const name = document.getElementById('pName').value.trim();
+  const age = document.getElementById('pAge').value;
+  const phone = document.getElementById('pPhone').value.trim();
+  const date = document.getElementById('pDate').value;
+  if(!name || !age || !phone || !date) {
+    alert('Please fill in all required fields (*)');
+    return;
+  }
+  const id = 'MN-' + Math.floor(100000 + Math.random() * 900000);
+  const dateStr = new Date(date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  document.getElementById('apptId').textContent = id;
+  document.getElementById('confirmText').textContent =
+    `${name} · ${selectedDoctor || 'General'} · ${dateStr} · Contact: ${phone}`;
+  const cc = document.getElementById('confirmCard');
+  cc.style.display='block';
+  cc.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── SOS DIAL
+function callDial(service, number) {
+  alert(`Connecting to ${service}: ${number}\n\nIn a real emergency, please call immediately.`);
+}
+
+// ── SYMPTOM CHECKER
+function toggleSym(tag) { tag.classList.toggle('active'); }
+function checkSymptoms() {
+  const activeTags = [...document.querySelectorAll('.sym-tag.active')].map(t => t.textContent.replace(/[^\w\s]/gi,'').trim());
+  const text = document.getElementById('symText').value.toLowerCase();
+  const allSyms = activeTags.join(' ').toLowerCase() + ' ' + text;
+  let result, severity, sevClass, sevWidth, sevColor, recommend;
+  if(allSyms.includes('chest') || allSyms.includes('breath')) {
+    result='Possible Cardiac or Respiratory Condition';severity='HIGH';sevClass='sev-high';sevWidth='90%';sevColor='#ff5252';
+    recommend='⚠️ Seek emergency medical attention immediately. Call 108.';
+  } else if(allSyms.includes('fever') && allSyms.includes('cough')) {
+    result='Possible Viral Infection (Flu / COVID-like)';severity='MEDIUM';sevClass='sev-med';sevWidth='55%';sevColor='#ff7043';
+    recommend='💊 Rest, stay hydrated. Consult a doctor if symptoms persist >3 days.';
+  } else if(allSyms.includes('headache') || allSyms.includes('fatigue')) {
+    result='Possible Stress / Dehydration / Tension Headache';severity='LOW';sevClass='sev-low';sevWidth='25%';sevColor='#4caf50';
+    recommend='💧 Drink water, rest, and monitor. See a doctor if severe.';
+  } else {
+    result='Symptoms recorded. General Health Advisory.';severity='LOW';sevClass='sev-low';sevWidth='15%';sevColor='#4caf50';
+    recommend='ℹ️ Your symptoms appear mild. Stay hydrated and rest.';
+  }
+  const html = `
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span style="font-size:1.5rem;">🤖</span>
+      <div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:700;letter-spacing:1px;">AI ASSESSMENT</div>
+        <div style="font-weight:700;font-family:'Syne',sans-serif;">${result}</div>
+      </div>
+    </div>
+    <div class="mb-3">
+      <div class="d-flex justify-content-between mb-1">
+        <span style="font-size:0.82rem;color:var(--muted);">Severity Level</span>
+        <span class="${sevClass}" style="font-weight:700;font-size:0.85rem;">${severity}</span>
+      </div>
+      <div class="sev-bar"><div class="sev-fill" style="width:${sevWidth};background:${sevColor};"></div></div>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:0.8rem;font-size:0.88rem;">${recommend}</div>
+    ${activeTags.length ? `<div style="margin-top:0.8rem;font-size:0.8rem;color:var(--muted);">Symptoms flagged: ${activeTags.join(', ')}</div>` : ''}
+  `;
+  document.getElementById('symResultContent').innerHTML = html;
+  const rc = document.getElementById('symResult');
+  rc.style.display='block';
+  rc.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── DASHBOARD TABS
+function switchTab(tab, btn) {
+  document.querySelectorAll('.dash-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+// ── UPDATE VITALS
+function updateVitals() {
+  const bp = document.getElementById('vBP').value;
+  const hr = document.getElementById('vHR').value;
+  const sugar = document.getElementById('vSugar').value;
+  const body = document.getElementById('vitalsBody');
+  const rows = body.querySelectorAll('tr');
+  const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  if(bp) rows[0].cells[1].textContent = bp + ' mmHg';
+  if(hr) rows[1].cells[1].textContent = hr + ' bpm';
+  if(sugar) rows[2].cells[1].textContent = sugar + ' mg/dL';
+  if(bp || hr || sugar) alert('✅ Vitals updated successfully!');
+}
+
+// ── CHART
+const ctx = document.getElementById('healthChart').getContext('2d');
+new Chart(ctx, {
+  type:'line',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Today'],
+    datasets:[{
+      label:'Heart Rate (bpm)',
+      data:[72,75,70,74,73,76,74],
+      borderColor:'#ff5252',backgroundColor:'rgba(255,82,82,0.1)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#ff5252'
+    },{
+      label:'Sugar (mg/dL)',
+      data:[88,92,95,90,87,94,95],
+      borderColor:'#00bfa5',backgroundColor:'rgba(0,191,165,0.08)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#00bfa5'
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+    scales:{
+      x:{ticks:{color:'#94a3b8',font:{size:11}},grid:{color:'rgba(255,255,255,0.05)'}},
+      y:{ticks:{color:'#94a3b8',font:{size:11}},grid:{color:'rgba(255,255,255,0.05)'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
